@@ -84,3 +84,85 @@ The "Game State" domain holds the step count and clock, the date (day, week,
 month, total days), whose turn it is, whether a map is being played, and each
 of the six kingdoms' seven resources, which can be written. The date and the
 rest are the game's own to move.
+
+## Things that were found building it (2026-11-17)
+
+- **The sound was silent in both builds, and the two builds agreed.** SDL's audio
+  converters on x86-64 are the SSE2 ones, chosen by asking the CPU, which this
+  build turns off (SDL_CPUINFO_DISABLED); every sound effect failed to convert.
+  Native = sandbox passed on silence. One SDL file is built without SSE2
+  declared, which makes SDL choose its C converters. The gate's "sound" test
+  now requires samples that are not silence (2,735,672 of 3,234,000 on the route)
+  and the same in both builds.
+- **The random seed did nothing.** The program's globals drew from the generator
+  before the settings were read; it is started again from the seed at Init
+  (`chimera_random_reseed`). Shown by the property Random Next, which differs by
+  seed and is the same in both builds. A battle (Battle Only) played with seed 1
+  and seed 2 has other pictures.
+- **A picture presented while turbo (the picture not wanted) was lost** when the
+  next step wanted it and the game drew nothing new: chimera-run's last picture
+  was the game's first splash screen. The present is now remembered and read at
+  the end of the first step that wants it. Seen failing in the frontend test
+  (480 of 480 lines differ) before the change, and passing (every pixel the same)
+  after.
+- **The data file is checked** (a count of files and a table that fit the file's
+  size). A file of zeros used to start the game, which drew its own "data files
+  missing" picture and was taken for a game that had started.
+
+## Measured (2026-11-17)
+
+On the free demonstration version's data file (HEROES2.AGG, 43,362,148 bytes, SHA-1
+1A8D746D968A5E28BDE7815BD572E01DFF223FF7) and its one map (BROKENA.MP2), on
+jaffanator01 (a computer shared with other jobs, load about 230), x86-64 only:
+
+- The route (tests/make-route.py "save"): from power-on, New Game, the demo's
+  warning, Standard Game, the scenario's OK, a hero walks, End Turn, the computer
+  players' turns, Day 2, Quick Save: 2200 steps. Native = sandbox on every step's
+  picture, sound, length and lag, the step count, the memory domain and the bytes
+  of the two saved games (AUTOSAVE.sav 59,577 and QUICKSAVE.sav 60,041 bytes).
+- A state saved and loaded before every step = straight (27,286,784 bytes a state).
+  Saved at steps 100, 700 and 1500, loaded in a new host = straight.
+- The host stopped for 300 ms at step 1000 = no change. On a test build whose clock
+  adds the computer's own time (`-DH2_HOST_CLOCK`, never shipped), the same
+  stall changes the picture hash (f4cef02129d64d6f without the stall, 9baa9127eec2d18f
+  with it, over 900 steps); the real build's is 5e75366d74053d57 either way.
+- Turbo: the first half not drawn, the second half's pictures, the clock and the
+  memory are the straight run's.
+- Settings: resolution 800x600 draws 800x600; seed 12345 native = sandbox.
+- Pokes: Blue.Gold written before step 1150 is 99999 ten steps later, both builds.
+- Disk: strace of both builds playing the route (it saves the game) shows nothing
+  opened for writing, made, removed or renamed outside the test's own folder.
+- Speed: 2200 steps in 8 s in either build on the loaded computer (about 275 a
+  second; the game's own rate is 60). core.wbx is 20.8 MB, the package 3.9 MB
+  (the 44 KB pictures file inside).
+- The package through Chimera (a build of the commit with Chimera's core windows,
+  issue 610): `chimera-run` on a hand-made project (the data file its firmware, the
+  map in its slot) ends on the reference's last picture, every pixel the same;
+  Chimera's window run headless plays the same project to the same picture;
+  the package's bindings are Chimera's defaults; Chimera's package checks (the
+  contract tests) pass, 0 failed. The package carries Export Save Data (miniBox's
+  window), nothing else.
+- The gate: 29 tests pass, 0 fail, 0 skipped with the data file; without it (what a
+  public runner has) the five that need no game pass and the rest are skipped, said
+  so.
+
+Each new test was broken on purpose and seen to fail: refusals (a file of zeros
+started the game before the data file was checked), equivalence (the saved games
+differed in the script until they were compared in both runs), the seed
+(unchanged picture and Random Next before the reseed), the picture's frontend test
+(before the remembered present), sound (silent before the converters), stall
+(the host-clock build above), teeth (one extra key press changes the digests).
+Not broken on purpose: turbo's "memory is the straight run's", pokes, save data,
+disk (a run that writes was not tried) and the settings' resolution.
+
+## Not proved
+
+- Windows and macOS (the package is the same guest; the frontend test was run on
+  Linux only).
+- A retail data file, the expansion (HEROES2X.AGG), campaigns, multiplayer, the
+  editor: not tried. Only the demo's one scenario was played.
+- Music (off), and the game's videos (no slot for them: the intro videos are
+  skipped when absent).
+- A public runner cannot play the game: no data file may be put there.
+- The translations of the core's texts are English in all 26 languages (see the
+  report's questions).

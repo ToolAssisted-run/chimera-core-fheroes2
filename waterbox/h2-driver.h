@@ -57,6 +57,7 @@ void h2drv_audio_open(void (*cb)(void *, uint8_t *, int), void *user);
 void h2drv_event_polled(void);
 int h2drv_modifiers(void);
 void h2drv_present(void *renderer);
+void h2drv_renderer_gone(void *renderer);
 int h2drv_on_game_stack(void);
 void h2drv_game_exit(int code);
 

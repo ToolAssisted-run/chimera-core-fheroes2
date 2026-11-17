@@ -76,7 +76,7 @@ CORE_CXXFLAGS_COMMON := $(FH_CXXFLAGS_COMMON)
 WRAPS := fopen time localtime localtime_r SDL_GetPerformanceCounter SDL_GetPerformanceFrequency \
 	SDL_GetTicks SDL_GetTicks64 SDL_Delay SDL_Init SDL_InitSubSystem SDL_OpenAudioDevice SDL_OpenAudio \
 	SDL_PauseAudioDevice SDL_PauseAudio SDL_CloseAudioDevice SDL_CloseAudio SDL_LockAudio SDL_UnlockAudio \
-	SDL_LockAudioDevice SDL_UnlockAudioDevice SDL_CreateThread SDL_CreateRenderer SDL_RenderPresent \
+	SDL_LockAudioDevice SDL_UnlockAudioDevice SDL_CreateThread SDL_CreateRenderer SDL_RenderPresent SDL_DestroyRenderer \
 	SDL_PollEvent SDL_GetModState SDL_GetNumDisplayModes SDL_GetDisplayMode SDL_GetCurrentDisplayMode SDL_GetDesktopDisplayMode SDL_GetDisplayBounds getenv \
 	$(MATH_FUNCS)
 WRAP_FLAGS := $(foreach w,$(WRAPS),-Wl,--wrap=$(w))

@@ -158,7 +158,7 @@ for key, english in [
     ("error.no_memory_for_the_game_s_stack", "There is no memory for the game's stack."),
     ("error.the_game_did_not_start_its_data_file_may_not_be_the_game_s",
      "The game did not start. Its data file may not be the game's, or may be damaged."),
-    ("error.the_game_did_not_draw_its_first_picture_in_%d_steps",
+    ("error.the_game_did_not_draw_its_first_picture",
      "The game did not draw its first picture in %1 steps."),
     ("property.frame_count.about", "The steps the machine has run."),
     ("property.clock_ns.about", "The machine's clock, in nanoseconds since power-on."),

@@ -163,6 +163,13 @@ SDL_Renderer *__wrap_SDL_CreateRenderer(SDL_Window *window, int index, Uint32 fl
 
 void __wrap_SDL_RenderPresent(SDL_Renderer *renderer) { h2drv_present(renderer); }
 
+void __real_SDL_DestroyRenderer(SDL_Renderer *renderer);
+void __wrap_SDL_DestroyRenderer(SDL_Renderer *renderer)
+{
+	h2drv_renderer_gone(renderer);
+	__real_SDL_DestroyRenderer(renderer);
+}
+
 /* the dummy display has one mode; the game takes its resolutions from the display's modes, so the
  * display offers the ones its resolution setting lists, and is the largest of them */
 static const int k_modes[][2] = { { 640, 480 }, { 800, 600 }, { 1024, 768 }, { 1280, 720 }, { 1280, 1024 }, { 1600, 1200 }, { 1920, 1080 }, { 1920, 1200 } };

@@ -68,6 +68,8 @@ struct Driver
 	uint64_t now_ns;      /* nanoseconds since power-on */
 	uint64_t frames;      /* steps ended */
 	int pictured;         /* a picture was presented since power-on */
+	SDL_Renderer *renderer;  /* the one that last presented */
+	int unread;           /* it presented while the picture was not being read back */
 	int input_read;
 	int render;
 
@@ -252,7 +254,11 @@ void h2drv_event_polled(void) { g.input_read = 1; }
 int h2drv_modifiers(void) { return modifiers(); }
 int h2drv_on_game_stack(void) { return g.on_game; }
 
-/* the game presents its window: read it back (the size kept whether read or not) */
+/* The game presents its window: read it back, the size kept whether read or not. A
+ * present while the picture is not wanted (turbo) is remembered, and read at the end of
+ * the first step that wants it: a step's end never falls between a clear and a present
+ * (the game's own render draws and presents without reading the clock), so the window
+ * then holds a whole picture. */
 void h2drv_present(void *renderer)
 {
 	SDL_Renderer *r = (SDL_Renderer *)renderer;
@@ -261,7 +267,23 @@ void h2drv_present(void *renderer)
 	g.width = w;
 	g.height = h;
 	g.pictured = 1;
-	if (g.render) SDL_RenderReadPixels(r, NULL, SDL_PIXELFORMAT_ARGB8888, g.picture, w * 4);
+	g.renderer = r;
+	if (g.render)
+	{
+		SDL_RenderReadPixels(r, NULL, SDL_PIXELFORMAT_ARGB8888, g.picture, w * 4);
+		g.unread = 0;
+	}
+	else
+		g.unread = 1;
+}
+
+void h2drv_renderer_gone(void *renderer)
+{
+	if (g.renderer == (SDL_Renderer *)renderer)
+	{
+		g.renderer = NULL;
+		g.unread = 0;
+	}
 }
 
 void h2drv_game_exit(int code)
@@ -330,7 +352,7 @@ int h2drv_init(char *err, int errsize)
 		if (g.over)
 			snprintf(err, (size_t)errsize, "error.the_game_did_not_start_its_data_file_may_not_be_the_game_s");
 		else
-			snprintf(err, (size_t)errsize, "error.the_game_did_not_draw_its_first_picture_in_%d_steps" TEXT_ARG "%d", (int)START_FRAMES, (int)START_FRAMES);
+			snprintf(err, (size_t)errsize, "error.the_game_did_not_draw_its_first_picture" TEXT_ARG "%d", (int)START_FRAMES);
 		return 0;
 	}
 	return 1;
@@ -354,6 +376,11 @@ void h2drv_frame(int render)
 	send_input();
 	g.on_game = 1;
 	chimera_co_switch(&g.host_sp, g.game_sp);
+	if (g.render && g.unread && g.renderer)
+	{
+		SDL_RenderReadPixels(g.renderer, NULL, SDL_PIXELFORMAT_ARGB8888, g.picture, g.width * 4);
+		g.unread = 0;
+	}
 	gamestate_from_game();
 }
 
