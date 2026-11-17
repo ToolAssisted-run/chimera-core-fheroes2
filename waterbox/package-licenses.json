@@ -1,0 +1,56 @@
+{
+  "package": "fheroes2",
+  "effectiveTerms": "GPL-2.0-or-later for the whole built core (fheroes2's code is GPL-2.0-or-later and the core is built from it); CC-BY-SA-4.0 for the pictures in fheroes2's resurrection.h2d; MIT for this repository's own files; zlib licence for SDL 2 and zlib; libsmacker is LGPL-2.1-or-later",
+  "commercialUse": "allowed",
+  "note": "The built core combines this repository's code (MIT: the driver, the seams, the mixer and the build in waterbox/, and the patches in patches/) with fheroes2 (GPL-2.0-or-later), compiled from the submodule extern/fheroes2 with the patches applied, so the result is distributed under the GPL-2.0-or-later and its source is the submodules at the commits this package names plus this repository. fheroes2's own pictures (files/data/resurrection.h2d, built into the core) are CC-BY-SA-4.0. libsmacker (LGPL-2.1-or-later) is part of fheroes2's source. SDL 2 and zlib are compiled from their own submodules. The package carries no game data: the user's project brings HEROES2.AGG from their copy of Heroes of Might and Magic II, or from its free demonstration version.",
+  "components": [
+    {
+      "name": "chimera-core-fheroes2 (the driver and the build)",
+      "license": "MIT",
+      "url": "https://github.com/ToolAssisted-run/chimera-core-fheroes2",
+      "commit": "{selfCommit}",
+      "file": "LICENSE",
+      "sourceUrl": "https://github.com/ToolAssisted-run/chimera-core-fheroes2/archive/{commit}.tar.gz"
+    },
+    {
+      "name": "fheroes2",
+      "license": "GPL-2.0-or-later",
+      "url": "https://github.com/ihhub/fheroes2",
+      "commit": "{submodule:extern/fheroes2}",
+      "file": "extern/fheroes2/LICENSE",
+      "sourceUrl": "https://github.com/ihhub/fheroes2/archive/{commit}.tar.gz"
+    },
+    {
+      "name": "fheroes2's pictures (resurrection.h2d)",
+      "license": "CC-BY-SA-4.0",
+      "url": "https://github.com/ihhub/fheroes2",
+      "commit": "{submodule:extern/fheroes2}",
+      "file": "extern/fheroes2/LICENSE-ART",
+      "sourceUrl": "https://github.com/ihhub/fheroes2/archive/{commit}.tar.gz"
+    },
+    {
+      "name": "libsmacker",
+      "license": "LGPL-2.1-or-later",
+      "url": "https://github.com/ihhub/fheroes2",
+      "commit": "{submodule:extern/fheroes2}",
+      "file": "extern/fheroes2/src/thirdparty/libsmacker/COPYING",
+      "sourceUrl": "https://github.com/ihhub/fheroes2/archive/{commit}.tar.gz"
+    },
+    {
+      "name": "SDL 2",
+      "license": "Zlib",
+      "url": "https://github.com/libsdl-org/SDL",
+      "commit": "{submodule:extern/SDL}",
+      "file": "extern/SDL/LICENSE.txt",
+      "sourceUrl": "https://github.com/libsdl-org/SDL/archive/{commit}.tar.gz"
+    },
+    {
+      "name": "zlib",
+      "license": "Zlib",
+      "url": "https://github.com/madler/zlib",
+      "commit": "{submodule:extern/zlib}",
+      "file": "extern/zlib/LICENSE",
+      "sourceUrl": "https://github.com/madler/zlib/archive/{commit}.tar.gz"
+    }
+  ]
+}

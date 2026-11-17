@@ -1,0 +1,3 @@
+build/
+*.chimeraCore
+__pycache__/

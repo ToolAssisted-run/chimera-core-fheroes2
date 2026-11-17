@@ -1,0 +1,9 @@
+[submodule "extern/SDL"]
+	path = extern/SDL
+	url = https://github.com/libsdl-org/SDL.git
+[submodule "extern/zlib"]
+	path = extern/zlib
+	url = https://github.com/madler/zlib.git
+[submodule "extern/fheroes2"]
+	path = extern/fheroes2
+	url = https://github.com/ihhub/fheroes2.git

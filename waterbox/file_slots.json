@@ -1,0 +1,37 @@
+{
+  "_comment": "This file lists the kinds of file a project of this core can hold. A Heroes II project supplies the game's data file (HEROES2.AGG) as firmware (waterbox.config); the slots are the expansion's data file, the maps and the saved games. None is needed to start the game.",
+  "slots": [
+    {
+      "id": "expansion",
+      "title": "slot.expansion",
+      "min": 0,
+      "max": 1,
+      "formats": [
+        "agg"
+      ],
+      "help": "slot.expansion.help"
+    },
+    {
+      "id": "maps",
+      "title": "slot.maps",
+      "min": 0,
+      "max": -1,
+      "formats": [
+        "mp2",
+        "mx2",
+        "fh2m"
+      ],
+      "help": "slot.maps.help"
+    },
+    {
+      "id": "savedata",
+      "title": "slot.savedata",
+      "min": 0,
+      "max": 32,
+      "formats": [
+        "sav"
+      ],
+      "help": "slot.savedata.help"
+    }
+  ]
+}
