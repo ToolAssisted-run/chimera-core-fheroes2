@@ -22,6 +22,7 @@
 # computer players play (2200 steps, a day later):
 #   equivalence  run-native and run-wbx: every step's picture, sound, length
 #                and lag, the step count and the memory domains
+#   music        the main menu with nothing pressed plays music (a synthesizer): not silent, the same samples in both builds
 #   rerecord     the sandbox saved and loaded before every step = without
 #   session      saved at three steps, a new host, loaded, finished = without
 #   turbo        the first half not drawn: the rest the same, and the first
@@ -184,6 +185,21 @@ sys.exit(0 if n > 10000 else 1)" "$work/a.n" > "$work/sound.txt"; then
 	pass "sound: the route's sound effects are in both builds, the same samples ($(cat "$work/sound.txt"))"
 else
 	fail "sound: the two builds' samples differ, or the route is silent ($(cat "$work/sound.txt" 2>/dev/null))"
+fi
+
+echo "== music"
+# the main menu, nothing pressed: only the music plays
+"$native" "$rt" --frames 300 --audio "$work/mu.n" > /dev/null 2> /dev/null || true
+"$wbx" "$core" "$rt" --frames 300 --audio "$work/mu.w" > /dev/null 2> /dev/null || true
+if cmp -s "$work/mu.n" "$work/mu.w" && python3 -I -c "
+import array, sys
+a = array.array('h'); a.frombytes(open(sys.argv[1], 'rb').read())
+n = sum(1 for x in a if x)
+print('%d of %d samples are not silence, peak %d' % (n, len(a), max(max(a), -min(a))))
+sys.exit(0 if n > 50000 else 1)" "$work/mu.n" > "$work/music.txt"; then
+	pass "music: the main menu's music plays through the synthesizer, the same samples in both builds ($(cat "$work/music.txt"))"
+else
+	fail "music: the menu's samples differ between the builds, or it is silent ($(cat "$work/music.txt" 2>/dev/null))"
 fi
 
 echo "== rerecord"

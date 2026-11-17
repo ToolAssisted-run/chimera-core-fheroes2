@@ -5,10 +5,8 @@
  * channels, with a volume for each and a place in the stereo field. The core
  * has no sound device and one thread, so the mixer is a small one of its own,
  * run by the core once a frame for exactly that frame's samples, on top of
- * SDL's own audio conversion and mixing code (SDL_BuildAudioCVT,
- * SDL_MixAudioFormat). It is not SDL_mixer: it has no music decoders (the
- * game's music is off in this core, see docs/PLAN.md), and a track it is
- * given plays silently until it is stopped.
+ * SDL's own audio conversion code (SDL_BuildAudioCVT). It is not SDL_mixer:
+ * the music is MIDI played by a software synthesizer (music.c), nothing else.
  *
  * The names, values and behaviour follow SDL_mixer 2.8's where the game
  * looks at them.
@@ -90,6 +88,10 @@ int Mix_SetTimidityCfg(const char *path);
 
 /* the core's: its own mixer's call for a frame's samples, run by the driver */
 void chimera_mixer_run(Uint8 *stream, int len);
+/* music.c: the music's samples added to a step's (stereo, signed 16 bits), and the
+ * "music finished" report the game asked for, made where the game waits */
+void chimera_music_mix(Sint16 *out, int frames);
+void chimera_music_report(void);
 
 #ifdef __cplusplus
 }

@@ -7,3 +7,9 @@
 [submodule "extern/fheroes2"]
 	path = extern/fheroes2
 	url = https://github.com/ihhub/fheroes2.git
+[submodule "extern/TinySoundFont"]
+	path = extern/TinySoundFont
+	url = https://github.com/schellingb/TinySoundFont.git
+[submodule "extern/stb"]
+	path = extern/stb
+	url = https://github.com/nothings/stb.git

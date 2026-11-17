@@ -122,24 +122,22 @@ SETTINGS = [
     {"name": "startTime", "display": text("setting.starttime", "Starting Clock"),
      "type": "datetime", "min": 0, "max": 4102444800, "default": 946684800,
      "description": text("setting.starttime.about",
-                         "The date and time the game reads when it starts, in UTC; it then runs with the steps. "
-                         "The dates in its saved games and its records are from it. The default is the first of "
-                         "January 2000. " + MACHINE)},
+                         "The date and time the game reads when it starts, in UTC. Its saved games and records are dated "
+                         "from it. The default is the first of January 2000. " + MACHINE)},
     {"name": "randomSeed", "display": text("setting.randomseed", "Random seed"),
      "type": "int", "min": 0, "max": 2147483647, "default": 0,
      "description": text("setting.randomseed.about",
-                         "The number the game's random numbers start from: its battles, its map events and the "
-                         "choices of its computer players. The same seed and the same inputs give the same game. " + MACHINE)},
+                         "The number the game's random numbers start from: its battles, its map events and its "
+                         "computer players' choices. The same seed and the same inputs give the same game. " + MACHINE)},
     {"name": "resolution", "display": text("setting.resolution", "Game resolution"),
      "type": "enum", "options": RESOLUTIONS, "default": "640x480",
      "description": text("setting.resolution.about",
-                         "The size of the game's picture, in pixels. 640x480 is the original game's. A bigger one "
+                         "The size of the game's picture, in pixels. 640x480 is the original's; a bigger one "
                          "shows more of the map. The game's own options screen can change it too. " + MACHINE)},
     {"name": "heroesSpeed", "display": text("setting.heroesspeed", "Hero speed"),
      "type": "int", "min": 1, "max": 10, "default": 4,
      "description": text("setting.heroesspeed.about",
-                         "How fast your heroes walk across the map, from 1 (slowest) to 10. It changes how long a "
-                         "move takes, in steps. " + MACHINE)},
+                         "How fast your heroes walk across the map, from 1 (slowest) to 10. " + MACHINE)},
     {"name": "aiSpeed", "display": text("setting.aispeed", "Computer player speed"),
      "type": "int", "min": 0, "max": 10, "default": 4,
      "description": text("setting.aispeed.about",
@@ -154,10 +152,10 @@ SETTINGS = [
 for key, english in [
     ("error.data_file_is_missing", "The game's data file (%1) is missing."),
     ("error.data_file_is_not_the_game_s_data", "%1 is not a Heroes of Might and Magic II data file."),
-    ("error.save_data_file_could_not_be_read", "The saved game %1 could not be read."),
+    ("error.save_data_file_could_not_be_read", "The save data file %1 could not be read."),
     ("error.no_memory_for_the_game_s_stack", "There is no memory for the game's stack."),
     ("error.the_game_did_not_start_its_data_file_may_not_be_the_game_s",
-     "The game did not start. Its data file may not be the game's, or may be damaged."),
+     "The game did not start. Its data file may be damaged or not the game's."),
     ("error.the_game_did_not_draw_its_first_picture",
      "The game did not draw its first picture in %1 steps."),
     ("property.frame_count.about", "The steps the machine has run."),
@@ -171,9 +169,9 @@ for key, english in [
     ("property.random_next.about", "The next number the game's random generator will give. Reading it does not use it."),
     ("property.resource.about", "A kingdom's stock of this resource. A change is the game's from the next step."),
     ("slot.expansion", "Expansion data"),
-    ("slot.expansion.help", "HEROES2X.AGG, the data file of the expansion, The Price of Loyalty. It adds the expansion's maps, campaigns and objects."),
+    ("slot.expansion.help", "HEROES2X.AGG, the data file of the expansion The Price of Loyalty."),
     ("slot.maps", "Maps"),
-    ("slot.maps.help", "Maps for the game's scenario list: the original game's .mp2 maps, the expansion's .mx2 maps and fheroes2's .fh2m maps."),
+    ("slot.maps.help", "Maps for the game's scenario list: .mp2 (the original game), .mx2 (the expansion) and .fh2m (fheroes2)."),
     ("slot.savedata", "Saved games"),
     ("slot.savedata.help", "The game's own saved games (.sav), as Export Save Data writes them. The game can load them from its Load Game screen."),
 ]:
@@ -182,9 +180,8 @@ for key, english in [
 FIRMWARE = [
     {"id": "HEROES2.AGG", "display": text("firmware.heroes2_agg", "Heroes of Might and Magic II data file"),
      "description": text("firmware.heroes2_agg.about",
-                         "HEROES2.AGG, the data file of the original game (in its DATA folder), or of its free "
-                         "demonstration version. The game's pictures, sounds and texts are in it; the core has none "
-                         "of its own."),
+                         "HEROES2.AGG, the data file of the original game (in its DATA folder) or of its free "
+                         "demo. The game's pictures, sounds and texts are in it."),
      "name": "HEROES2.AGG", "nameHints": ["heroes2.agg"]},
 ]
 

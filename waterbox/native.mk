@@ -24,7 +24,7 @@ SDL_OBJS := $(patsubst $(SDL)/%.c,$(B)/sdl/%.o,$(SDL_SRCS))
 ZLIB_OBJS := $(patsubst $(ZLIB)/%.c,$(B)/zlib/%.o,$(ZLIB_SRCS))
 SMK_OBJS := $(patsubst $(FH)/%.c,$(B)/fh/%.o,$(SMK_SRCS))
 FH_OBJS := $(patsubst $(FH)/%.cpp,$(B)/fh/%.o,$(FH_SRCS))
-CORE_OBJS := $(addprefix $(B)/core/,$(addsuffix .o,$(CORE_C_NAMES) $(CORE_CXX_NAMES))) $(B)/core/coroutine.o $(B)/core/h2d-data.o
+CORE_OBJS := $(addprefix $(B)/core/,$(addsuffix .o,$(CORE_C_NAMES) $(CORE_CXX_NAMES))) $(B)/core/coroutine.o $(B)/core/h2d-data.o $(B)/core/h2sf-data.o
 
 all: $(B)/run-native $(B)/run-wbx
 
@@ -73,6 +73,10 @@ $(B)/run-wbx: run-wbx.c gate-harness.h h2-driver.h $(B)/flags
 
 # the game's own pictures, built into the core (embed.py)
 $(B)/core/h2d-data.o: $(H2D_C) $(B)/flags
+	@mkdir -p $(dir $@)
+	gcc $(CORE_CFLAGS) -c -o $@ $<
+
+$(B)/core/h2sf-data.o: $(H2SF_C) $(B)/flags
 	@mkdir -p $(dir $@)
 	gcc $(CORE_CFLAGS) -c -o $@ $<
 

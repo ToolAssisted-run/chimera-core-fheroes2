@@ -49,6 +49,7 @@ extern "C" void chimera_mixer_run(Uint8 *stream, int len);
 
 int fheroes2_main(int argc, char **argv);
 extern "C" void chimera_random_reseed(void);   /* patches/0001 */
+extern "C" void chimera_music_report(void);    /* music.c */
 
 namespace {
 
@@ -226,6 +227,8 @@ extern "C" uint64_t chimera_clock_ns(void)
 extern "C" void chimera_delay_us(uint64_t us)
 {
 	if (!g.on_game) return;
+	/* where the game waits, it is told that a music track ended (music.c) */
+	chimera_music_report();
 	const uint64_t target = g.now_ns + us * 1000;
 	/* a wait past the end of the step ends it, and goes on in the next */
 	while (target >= frame_end(g.frames))

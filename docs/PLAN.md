@@ -63,16 +63,35 @@ asked.
   (`System::IsFile`, `MakeDirectory`, the folder listing, `GetConfigDirectory`)
   go to it by patch, and its `fopen` by the link. The game's pictures file is
   built into the core.
-- **Sound** is the core's own mixer (`mixer.c`) in place of SDL_mixer: chunks
+- **Sound effects** are the core's own mixer (`mixer.c`) in place of SDL_mixer: chunks
   on channels with volumes, a position (pan and distance) and the "channel
   finished" report, run once a step for 735 samples. It is not SDL_mixer's code.
-- **Music is off** (decision of the work, not the owner's: see the questions
-  in the report). The game's music is XMI converted to MIDI and played by
-  SDL_mixer through a MIDI synthesizer; the core has none. The settings file
-  the core writes gives the game no music source and a music volume of 0, and
-  the mixer accepts the tracks it is given and plays them in silence. A
-  synthesizer inside the core (a built-in software one, the way the DOS cores
-  have an MT-32) is possible later.
+- **Music** (owner, 2026-11-17: "add a built-in software MIDI synthesizer so
+  the music plays, deterministic"). The game converts its music (XMI in its data
+  file) to a standard MIDI file in memory and gives it to SDL_mixer, which plays
+  it through a synthesizer; the core's `music.c` is that part. It reads the MIDI
+  file into events timed in samples (whole-number arithmetic from the file's
+  ticks and tempos), plays them on a synthesizer driven only by the samples a
+  step asks for (never a clock), and tells the game "music finished" where it
+  waits (`chimera_delay_us`), not from inside the mixing, because the game's
+  answer starts the next track. The synthesizer is **TinySoundFont** (MIT, one
+  header, `extern/TinySoundFont`), reading SF3 SoundFonts through **stb_vorbis**
+  (public domain or MIT, `extern/stb`). The instruments are **fheroes2's own
+  SoundFont**, `files/soundfonts/fheroes2.sf3`: GeneralUser GS v1.471 by S.
+  Christian Collins, cut down by fheroes2 to the instruments the game's
+  tracks use (2.6 MB), built into the core and found by the game in its
+  folder like any file. Why these: TinySoundFont is the smallest synthesizer
+  that reads SoundFonts, in plain C with no threads and no dependencies, and
+  its floating-point math goes through `detmath.c` like the game's, so the
+  samples are the same in both builds; the SoundFont is the one fheroes2 itself
+  plays the same tracks with, so the music is what players of fheroes2 hear.
+  GeneralUser GS's licence (v2.0, `extern/fheroes2/files/soundfonts/
+  GeneralUser-GS-LICENSE.txt`) says it may be used without restriction, in
+  software projects too, and modified or repackaged; its author adds that he
+  cannot be sure where every sample came from, though none are from commercial
+  banks (the same is said of it in fheroes2, which ships it). The project's
+  settings file gives the game the music type "original" and volume 6, the
+  game's own defaults; the game's options screen changes them.
 - **Environment.** `getenv` answers nothing; the time zone is UTC; the dates
   in saved games are the Starting Clock setting plus the machine's time.
 - **Math.** The game's few transcendental calls (sine, cosine, pow, atan2) are
@@ -132,9 +151,9 @@ jaffanator01 (a computer shared with other jobs, load about 230), x86-64 only:
 - Pokes: Blue.Gold written before step 1150 is 99999 ten steps later, both builds.
 - Disk: strace of both builds playing the route (it saves the game) shows nothing
   opened for writing, made, removed or renamed outside the test's own folder.
-- Speed: 2200 steps in 8 s in either build on the loaded computer (about 275 a
-  second; the game's own rate is 60). core.wbx is 20.8 MB, the package 3.9 MB
-  (the 44 KB pictures file inside).
+- Speed: 2200 steps in 9 s native and 11 s sandbox on the loaded computer, with the
+  music (about 200 a second in the sandbox; the game's own rate is 60). core.wbx is
+  23.5 MB, the package 5.6 MB (the 44 KB pictures file and the 2.6 MB SoundFont inside).
 - The package through Chimera (a build of the commit with Chimera's core windows,
   issue 610): `chimera-run` on a hand-made project (the data file its firmware, the
   map in its slot) ends on the reference's last picture, every pixel the same;
@@ -142,9 +161,13 @@ jaffanator01 (a computer shared with other jobs, load about 230), x86-64 only:
   the package's bindings are Chimera's defaults; Chimera's package checks (the
   contract tests) pass, 0 failed. The package carries Export Save Data (miniBox's
   window), nothing else.
-- The gate: 29 tests pass, 0 fail, 0 skipped with the data file; without it (what a
-  public runner has) the five that need no game pass and the rest are skipped, said
-  so.
+- The gate: 30 tests pass, 0 fail, 0 skipped with the data file (the 5 that need no game
+  data pass without it, and the rest are skipped, and said so). The music test: the main
+  menu with nothing pressed gives 280,926 of 441,000 samples that are not silence (peak
+  3,725), the same in both builds; the route's sound effects and music together are
+  the same in both builds, and a state saved and loaded around every step and in a new
+  process is the same, so the synthesizer's state travels in a savestate.
+- The check of the music test sees silence: on a file of zeros it exits 1.
 
 Each new test was broken on purpose and seen to fail: refusals (a file of zeros
 started the game before the data file was checked), equivalence (the saved games
@@ -161,8 +184,21 @@ disk (a run that writes was not tried) and the settings' resolution.
   Linux only).
 - A retail data file, the expansion (HEROES2X.AGG), campaigns, multiplayer, the
   editor: not tried. Only the demo's one scenario was played.
-- Music (off), and the game's videos (no slot for them: the intro videos are
+- The game's videos (no slot for them: the intro videos are
   skipped when absent).
 - A public runner cannot play the game: no data file may be put there.
-- The translations of the core's texts are English in all 26 languages (see the
-  report's questions).
+- The translations were written for this core (`waterbox/i18n/texts.py`, written
+  out by `write-languages.py`); no native speaker has read them. The sentence
+  "It is part of the machine, so a movie needs the same value." and a few others
+  are the OpenBOR core's own translations, reused.
+
+## Music, the demo in CI and the translations (user-decided, 2026-11-17)
+
+The owner asked for four things after the first report: rebuild against the
+Chimera with miniBox's window kit (done: the core's one window, Export Save Data,
+is the kit's; the core has none of its own), a built-in synthesizer for the music
+(above), the free demo fetched by CI from the Internet Archive and checked by its
+pinned SHA-256 so the whole gate plays it on the runner (`.github/workflows/
+chimera.yml`; nothing committed), and the 25 other languages (written, not read by
+native speakers). The repository's own files stay MIT with the GPL note, the pin
+stays the tested commit, and HEROES2.AGG has no pinned hash.

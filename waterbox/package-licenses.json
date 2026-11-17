@@ -1,8 +1,8 @@
 {
   "package": "fheroes2",
-  "effectiveTerms": "GPL-2.0-or-later for the whole built core (fheroes2's code is GPL-2.0-or-later and the core is built from it); CC-BY-SA-4.0 for the pictures in fheroes2's resurrection.h2d; MIT for this repository's own files; zlib licence for SDL 2 and zlib; libsmacker is LGPL-2.1-or-later",
+  "effectiveTerms": "GPL-2.0-or-later for the whole built core (fheroes2's code is GPL-2.0-or-later and the core is built from it); CC-BY-SA-4.0 for the pictures in fheroes2's resurrection.h2d; the GeneralUser GS License v2.0 for the SoundFont; MIT for this repository's own files, TinySoundFont and stb_vorbis; zlib licence for SDL 2 and zlib; libsmacker is LGPL-2.1-or-later",
   "commercialUse": "allowed",
-  "note": "The built core combines this repository's code (MIT: the driver, the seams, the mixer and the build in waterbox/, and the patches in patches/) with fheroes2 (GPL-2.0-or-later), compiled from the submodule extern/fheroes2 with the patches applied, so the result is distributed under the GPL-2.0-or-later and its source is the submodules at the commits this package names plus this repository. fheroes2's own pictures (files/data/resurrection.h2d, built into the core) are CC-BY-SA-4.0. libsmacker (LGPL-2.1-or-later) is part of fheroes2's source. SDL 2 and zlib are compiled from their own submodules. The package carries no game data: the user's project brings HEROES2.AGG from their copy of Heroes of Might and Magic II, or from its free demonstration version.",
+  "note": "The built core combines this repository's code (MIT: the driver, the seams, the mixer and the build in waterbox/, and the patches in patches/) with fheroes2 (GPL-2.0-or-later), compiled from the submodule extern/fheroes2 with the patches applied, so the result is distributed under the GPL-2.0-or-later and its source is the submodules at the commits this package names plus this repository. fheroes2's own pictures (files/data/resurrection.h2d, built into the core) are CC-BY-SA-4.0, and its SoundFont (files/soundfonts/fheroes2.sf3, built into the core, a trimmed GeneralUser GS) is under the GeneralUser GS License v2.0. libsmacker (LGPL-2.1-or-later) is part of fheroes2's source. SDL 2 and zlib are compiled from their own submodules. The package carries no game data: the user's project brings HEROES2.AGG from their copy of Heroes of Might and Magic II, or from its free demonstration version.",
   "components": [
     {
       "name": "chimera-core-fheroes2 (the driver and the build)",
@@ -34,6 +34,30 @@
       "url": "https://github.com/ihhub/fheroes2",
       "commit": "{submodule:extern/fheroes2}",
       "file": "extern/fheroes2/src/thirdparty/libsmacker/COPYING",
+      "sourceUrl": "https://github.com/ihhub/fheroes2/archive/{commit}.tar.gz"
+    },
+    {
+      "name": "TinySoundFont",
+      "license": "MIT",
+      "url": "https://github.com/schellingb/TinySoundFont",
+      "commit": "{submodule:extern/TinySoundFont}",
+      "file": "extern/TinySoundFont/LICENSE",
+      "sourceUrl": "https://github.com/schellingb/TinySoundFont/archive/{commit}.tar.gz"
+    },
+    {
+      "name": "stb_vorbis",
+      "license": "MIT",
+      "url": "https://github.com/nothings/stb",
+      "commit": "{submodule:extern/stb}",
+      "file": "extern/stb/LICENSE",
+      "sourceUrl": "https://github.com/nothings/stb/archive/{commit}.tar.gz"
+    },
+    {
+      "name": "GeneralUser GS (fheroes2's trimmed SoundFont, the music's instruments)",
+      "license": "GeneralUser GS License v2.0",
+      "url": "https://github.com/ihhub/fheroes2",
+      "commit": "{submodule:extern/fheroes2}",
+      "file": "extern/fheroes2/files/soundfonts/GeneralUser-GS-LICENSE.txt",
       "sourceUrl": "https://github.com/ihhub/fheroes2/archive/{commit}.tar.gz"
     },
     {

@@ -11,8 +11,7 @@
  * default, a volume for each channel and for each chunk (0 to 128), pausing,
  * looping, "a channel has finished" told to the game after the samples that
  * ended it were mixed, and the place of a sound (an angle and a distance) as
- * stereo pan and loudness. There is no music: a track is accepted and
- * "plays" in silence until it is halted.
+ * stereo pan and loudness. The music is music.c's.
  */
 #include <math.h>
 #include <stdlib.h>
@@ -41,20 +40,13 @@ static struct
 	struct channel *chan;
 	int nchan;
 	void (*channel_finished)(int);
-	void (*music_finished)(void);
-	int music_volume;
-	int music_playing;
 	char error[128];
 } m;
-
-static int music_dummy;
 
 const char *Mix_GetError(void) { return SDL_GetError(); }
 
 int Mix_Init(int flags) { (void)flags; return 0; }
 void Mix_Quit(void) {}
-int Mix_SetSoundFonts(const char *paths) { (void)paths; return 1; }
-int Mix_SetTimidityCfg(const char *path) { (void)path; return 1; }
 
 static void mix_callback(void *userdata, Uint8 *stream, int len)
 {
@@ -80,7 +72,6 @@ int Mix_OpenAudio(int frequency, Uint16 format, int channels, int chunksize)
 	m.open = 1;
 	m.nchan = 0;
 	m.chan = NULL;
-	m.music_volume = MIX_MAX_VOLUME;
 	Mix_AllocateChannels(MIX_CHANNELS);
 	return 0;
 }
@@ -275,28 +266,6 @@ int Mix_SetPosition(int channel, Sint16 angle, Uint8 distance)
 
 void Mix_ChannelFinished(void (*channel_finished)(int channel)) { m.channel_finished = channel_finished; }
 
-/* ------------------------------------------------------------------ music */
-
-Mix_Music *Mix_LoadMUS(const char *file) { (void)file; SDL_SetError("the core has no music"); return NULL; }
-Mix_Music *Mix_LoadMUS_RW(SDL_RWops *src, int freesrc)
-{
-	(void)src; (void)freesrc;
-	return (Mix_Music *)&music_dummy;
-}
-void Mix_FreeMusic(Mix_Music *music) { (void)music; }
-int Mix_FadeInMusic(Mix_Music *music, int loops, int ms) { (void)music; (void)loops; (void)ms; m.music_playing = 1; return 0; }
-int Mix_FadeInMusicPos(Mix_Music *music, int loops, int ms, double position) { (void)position; return Mix_FadeInMusic(music, loops, ms); }
-int Mix_PlayMusic(Mix_Music *music, int loops) { return Mix_FadeInMusic(music, loops, 0); }
-int Mix_VolumeMusic(int volume)
-{
-	const int prev = m.music_volume;
-	if (volume >= 0) m.music_volume = volume > MIX_MAX_VOLUME ? MIX_MAX_VOLUME : volume;
-	return prev;
-}
-int Mix_HaltMusic(void) { m.music_playing = 0; return 0; }
-int Mix_PlayingMusic(void) { return m.music_playing; }
-void Mix_HookMusicFinished(void (*music_finished)(void)) { m.music_finished = music_finished; }
-
 /* ------------------------------------------------------------------ mixing */
 
 static Sint16 clamp16(int v) { return (Sint16)(v > 32767 ? 32767 : v < -32768 ? -32768 : v); }
@@ -305,6 +274,8 @@ void chimera_mixer_run(Uint8 *stream, int len)
 {
 	memset(stream, 0, (size_t)len);
 	if (!m.open || m.spec.format != AUDIO_S16SYS || m.spec.channels != 2) return;
+	/* the music first, then the sound effects over it */
+	chimera_music_mix((Sint16 *)stream, len / 4);
 	int finished[64];
 	int nfinished = 0;
 	for (int i = 0; i < m.nchan; i++)

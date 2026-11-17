@@ -2,14 +2,16 @@ name: chimera waterbox core
 
 # The core as Chimera ships it: a sandboxed core.wbx package.
 #
-# What a public runner can and cannot cover: the game cannot start without its
-# data file (HEROES2.AGG), which may not be put on a runner, so everything that
-# plays the game runs where that file is (docs/BUILDING.md). Here the runner
-# builds the native reference and the sandbox core from source, checks the guest
-# is clean, refuses a missing and a damaged data file the same way in both
-# builds, builds the package, and runs Chimera's own package checks on it.
-# A free copy of the game's demonstration version is not fetched here: that is
-# the owner's to allow (docs/PLAN.md).
+# The game cannot start without its data file, which is not Chimera's to carry:
+# the runner fetches the free demonstration version of Heroes of Might and Magic II
+# from the Internet Archive (the same file, and the same SHA-256, that fheroes2's own
+# script script/demo/download_demo_version.sh checks) and plays it. Nothing of it
+# is committed or uploaded: the folder is the job's own and goes with it. The
+# builds, the guest check, the refusals, the declarations, the sandbox against the
+# native reference on a route through the demo, the package, Chimera's package
+# checks and the frontend test (chimera-run and the window, headless) all run.
+# What the demo does not have is the original game's other 35 maps, its campaigns
+# and the expansion; those are not tried here.
 
 on:
   pull_request:
@@ -84,20 +86,29 @@ jobs:
           [ -f "$mb/build/meson-cpp/build.ninja" ] || meson setup "$mb/build/meson-cpp" "$mb" -Dguest_cpp=true
           meson compile -C "$mb/build/meson-cpp"
 
+      - name: Fetch the free demonstration version of the game
+        # a pinned file: a different file, or none, stops the job
+        run: |
+          mkdir -p demo-fetch && cd demo-fetch
+          curl --fail --location --retry 5 --output h2demo.zip \
+            https://archive.org/download/HeroesofMightandMagicIITheSuccessionWars_1020/h2demo.zip
+          echo "12048c8b03875c81e69534a3813aaf6340975e77b762dc1b79a4ff5514240e3c  h2demo.zip" | sha256sum --check -
+          python3 -I -c "import zipfile; zipfile.ZipFile('h2demo.zip').extractall('demo')"
+          test -f demo/DATA/HEROES2.AGG && test -f demo/MAPS/BROKENA.MP2
+
       - name: Run the test script
-        # without the game's data file: the tests that need no game. Every kind
-        # of test that can run here must have passed, so one that stopped running
-        # cannot go unnoticed
+        # on the demonstration version's data file and map. Every kind of test
+        # must have passed, so one that stopped running cannot go unnoticed
         env:
           MINIBOX_DIR: ${{ github.workspace }}/chimera-checkout/extern/chimera-common-minibox
         run: |
           set +e
-          ./waterbox/run-gate.sh > gate.out 2>&1
+          ./waterbox/run-gate.sh -g "$PWD/demo-fetch/demo/DATA/HEROES2.AGG" -M "$PWD/demo-fetch/demo/MAPS/BROKENA.MP2" > gate.out 2>&1
           rc=$?
           set -e
           grep -v '^miniBox:' gate.out
           [ "$rc" -eq 0 ]
-          for t in refusals clock firmware settings keys; do
+          for t in refusals clock firmware settings keys equivalence sound music rerecord session turbo input stall pokes "save data" disk teeth battle; do
             grep -q "^PASS $t:" gate.out || { echo "$t did not pass"; exit 1; }
           done
 
@@ -109,6 +120,11 @@ jobs:
           CORE_VERSION: ${{ github.sha }}
           MINIBOX_DIR: ${{ github.workspace }}/chimera-checkout/extern/chimera-common-minibox
         run: ./waterbox/build-package.sh -r chimera-checkout
+
+      - name: Run the frontend test
+        # the package played by chimera-run and by Chimera's window, run headless,
+        # each last picture the native reference's
+        run: ./tests/run-frontend.sh --chimera-root chimera-checkout -g "$PWD/demo-fetch/demo/DATA/HEROES2.AGG" -M "$PWD/demo-fetch/demo/MAPS/BROKENA.MP2"
 
       - name: Package contract tests
         env:

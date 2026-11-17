@@ -66,7 +66,7 @@ FH_CXXFLAGS_COMMON := -std=gnu++17 -O2 $(NO_BUILTIN_MATH) $(FH_DEFS) -Icompat -I
 SMK_CFLAGS_COMMON := -std=gnu11 -O2 -w -I$(FH)/thirdparty/libsmacker $(NO_BUILTIN_MATH)
 
 # ---- the core
-CORE_C_NAMES := seams mixer detmath wbx-entry h2-settings
+CORE_C_NAMES := seams mixer music detmath wbx-entry h2-settings
 CORE_CXX_NAMES := h2-driver vfs game-state
 CORE_HDRS := h2-driver.h vfs.h compat/SDL_mixer.h
 CORE_CFLAGS_COMMON := -std=gnu11 -O2 -Icompat -I$(INC_DIR) -I$(SDL)/include $(NO_BUILTIN_MATH)
@@ -86,6 +86,12 @@ H2D_C := $(ROOT)/build/h2d-data.c
 $(H2D_C): $(ROOT)/extern/fheroes2/files/data/resurrection.h2d embed.py
 	@mkdir -p $(dir $@)
 	python3 embed.py $< $@ h2_resurrection_h2d
+
+# the game's SoundFont (fheroes2's own, a trimmed GeneralUser GS), as a C file
+H2SF_C := $(ROOT)/build/h2sf-data.c
+$(H2SF_C): $(ROOT)/extern/fheroes2/files/soundfonts/fheroes2.sf3 embed.py
+	@mkdir -p $(dir $@)
+	python3 embed.py $< $@ h2_soundfont_sf3
 
 # the patch series goes onto the submodule before anything of the game builds
 PATCH_STAMP := $(ROOT)/build/patches.stamp

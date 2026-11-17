@@ -8,13 +8,13 @@ time. The user brings HEROES2.AGG. Read Chimera's `docs/new-core.md` and
 ## Layout
 
 - `extern/` - submodules, each at a pinned commit: `fheroes2`, `SDL` (2.32),
-  `zlib`. The build applies `patches/` to `extern/fheroes2` in place
+  `zlib`, `TinySoundFont`, `stb` (its `stb_vorbis.c`). The build applies `patches/` to `extern/fheroes2` in place
   (`waterbox/apply-patches.sh`, which checks the whole series).
 - `patches/` - numbered patches to fheroes2.
 - `waterbox/` - the core: `h2-driver.cpp` (the machine: the step, the clock, the
   input, the picture), `seams.c` (every call of the game's and SDL's the core
   answers, by the linker's `--wrap`), `vfs.cpp` (the machine's files),
-  `mixer.c` (the sound), `game-state.cpp` (the properties), `wbx-entry.c` (the
+  `mixer.c` (the sound effects), `music.c` (the music: a MIDI sequencer and TinySoundFont), `game-state.cpp` (the properties), `wbx-entry.c` (the
   exports), `coroutine.c` (the game's own stack); the makefiles (`sources.mk`,
   `native.mk`, `guest.mk`); the package's declarations (`waterbox.config`,
   `file_slots.json`, `default_keybinds.json`, `package-licenses.json`, written
@@ -39,6 +39,9 @@ time. The user brings HEROES2.AGG. Read Chimera's `docs/new-core.md` and
   gets an answer in `seams.c` that is the same in both builds, and its name in
   `sources.mk`'s WRAPS.
 - Nothing is written to the host: the game's files are `vfs.cpp`'s.
+- The texts a person reads: English in `gen-config.py`, the other 25 languages in
+  `waterbox/i18n/texts.py`, written by `write-languages.py` (it refuses a key
+  without a translation).
 - A change to `waterbox.config`'s controls is made in `gen-config.py`, which
   writes `input-keys.h`, `input-names.h` and the keybinds.
 - Every new test is broken on purpose once and seen to fail.

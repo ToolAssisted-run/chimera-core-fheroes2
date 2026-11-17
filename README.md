@@ -20,7 +20,8 @@ The core carries no game data. A project supplies:
 - The game runs on a clock of its own, sixty steps a second, so a movie plays
   the same every time. The random seed, the starting date, the walking, computer
   player and battle speeds and the picture's size are the project's settings.
-- Music is off. The sound effects play through the core's own mixer.
+- The sound effects play through the core's own mixer and the music (the game's
+  MIDI) through a software synthesizer inside the core, the same in every run.
 - Nothing is written to the computer's disk: the game's settings and its saved
   games live in the machine's memory and travel in savestates. Emulator > Export
   Save Data writes the saved games out.

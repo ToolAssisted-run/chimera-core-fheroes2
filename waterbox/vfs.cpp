@@ -10,6 +10,7 @@
  *   /h2/data/heroes2x.agg                the expansion's data, if the project has it
  *   /h2/maps/<name>                      the project's maps
  *   /h2/files/data/resurrection.h2d      the game's own pictures, built into the core
+ *   /h2/files/soundfonts/fheroes2.sf3    the game's SoundFont, built into the core
  *   /h2/files/save/<name>                saved games: in memory, part of every savestate,
  *                                        and the project's save files put back at Init
  *   /cfg/fheroes2.cfg                    the game's settings, written from the project's
@@ -43,6 +44,8 @@
 extern "C" {
 extern const unsigned char h2_resurrection_h2d[];
 extern const unsigned int h2_resurrection_h2d_size;
+extern const unsigned char h2_soundfont_sf3[];
+extern const unsigned int h2_soundfont_sf3_size;
 }
 
 /* A text a person reads is a key of languages/en.json, each of its
@@ -159,10 +162,10 @@ std::string config_text(const struct h2_settings *s)
 #define LINE(...) do { snprintf(line, sizeof line, __VA_ARGS__); t += line; } while (0)
 	LINE("videomode = %dx%d:%dx%d\n", s->width, s->height, s->width, s->height);
 	LINE("fullscreen = off\n");
-	/* the music is off in this core: no music source and no volume (docs/PLAN.md) */
-	LINE("music = external\n");
-	LINE("music volume = 0\n");
-	LINE("sound volume = 10\n");
+	/* the game's own music (MIDI from its data file), at the game's own volumes */
+	LINE("music = original\n");
+	LINE("music volume = 6\n");
+	LINE("sound volume = 6\n");
 	LINE("heroes speed = %d\n", s->heroes_speed);
 	LINE("ai speed = %d\n", s->ai_speed);
 	LINE("battle speed = %d\n", s->battle_speed);
@@ -280,7 +283,7 @@ int h2vfs_init(const struct h2_settings *s, char *err, int errsize)
 		delete n;
 	}
 	g_nodes.clear();
-	for (const char *d : { "/h2", "/h2/data", "/h2/files", "/h2/files/data", "/h2/files/save", "/h2/maps", "/cfg" })
+	for (const char *d : { "/h2", "/h2/data", "/h2/files", "/h2/files/data", "/h2/files/soundfonts", "/h2/files/save", "/h2/maps", "/cfg" })
 		add(d, DIR);
 
 	/* the game's own pictures, built into the core */
@@ -288,6 +291,13 @@ int h2vfs_init(const struct h2_settings *s, char *err, int errsize)
 		Node *n = add("/h2/files/data/resurrection.h2d", BUILT_IN);
 		n->data = (char *)h2_resurrection_h2d;
 		n->size = h2_resurrection_h2d_size;
+	}
+
+	/* its SoundFont, which the game finds in its folder and hands to the synthesizer */
+	{
+		Node *n = add("/h2/files/soundfonts/fheroes2.sf3", BUILT_IN);
+		n->data = (char *)h2_soundfont_sf3;
+		n->size = h2_soundfont_sf3_size;
 	}
 
 	/* the original game's data: required. An AGG file is a count of files, a table of
