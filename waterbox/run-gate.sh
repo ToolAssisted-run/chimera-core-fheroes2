@@ -162,16 +162,29 @@ fi
 echo '{}' > "$rt/settings"
 python3 -I "$root/tests/make-route.py" save > "$rt/save.txt"
 python3 -I "$root/tests/make-route.py" menu > "$rt/menu.txt"
+python3 -I "$root/tests/make-route.py" battle > "$rt/battle.txt"
 steps=2200
 route="--frames $steps --movie $rt/save.txt"
 
 echo "== equivalence"
 mkdir -p "$work/sd.n" "$work/sd.w"
-"$native" "$rt" $route --savedata-out "$work/sd.n" > "$work/n.out" 2> "$work/n.err" || true
-"$wbx" "$core" "$rt" $route --savedata-out "$work/sd.w" > "$work/w.out" 2> "$work/w.err" || true
+"$native" "$rt" $route --savedata-out "$work/sd.n" --audio "$work/a.n" > "$work/n.out" 2> "$work/n.err" || true
+"$wbx" "$core" "$rt" $route --savedata-out "$work/sd.w" --audio "$work/a.w" > "$work/w.out" 2> "$work/w.err" || true
 if [ -z "$(value "$work/n.out" videoHash)" ]; then fail "equivalence: the native reference did not run"; tail -3 "$work/n.err"; fi
 same equivalence "$work/w.out" "$work/n.out" "native and sandbox, $steps steps from power-on (menus, a map, a hero's walk, the computer players' turns): every step's picture, sound, length and lag, the step count, every memory domain and the exported saved games' sizes"
 if diff -r "$work/sd.n" "$work/sd.w" > /dev/null && [ -s "$work/sd.n/QUICKSAVE.sav" ]; then pass "equivalence: the saved games the two builds export are the same bytes"; else fail "equivalence: the saved games differ"; fi
+
+echo "== sound"
+if cmp -s "$work/a.n" "$work/a.w" && python3 -I -c "
+import array, sys
+a = array.array('h'); a.frombytes(open(sys.argv[1], 'rb').read())
+n = sum(1 for x in a if x)
+print('%d of %d samples are not silence, peak %d' % (n, len(a), max(max(a), -min(a))))
+sys.exit(0 if n > 10000 else 1)" "$work/a.n" > "$work/sound.txt"; then
+	pass "sound: the route's sound effects are in both builds, the same samples ($(cat "$work/sound.txt"))"
+else
+	fail "sound: the two builds' samples differ, or the route is silent ($(cat "$work/sound.txt" 2>/dev/null))"
+fi
 
 echo "== rerecord"
 mkdir -p "$work/sd.r"
@@ -228,6 +241,20 @@ if [ -n "$rn1" ] && [ "$rn1" != "$rn2" ] && cmp -s "$work/rn.1" "$work/rw.1" && 
 	pass "settings: the random seed starts the game's random numbers (seed 1: $rn1, seed 2: $rn2 as the next number), the same in both builds"
 else
 	fail "settings: the random seed does not change the game's next random number ($rn1, $rn2)"
+fi
+# a battle (Battle Only, from the main menu): the game's random numbers decide it, in both builds alike
+bt="--frames 800 --movie $rt/battle.txt"
+for sd in 1 2; do
+	printf '{"randomSeed": %s}' "$sd" > "$rt/settings"
+	"$native" "$rt" $bt > "$work/b$sd.n" 2> /dev/null || true
+	"$wbx" "$core" "$rt" $bt > "$work/b$sd.w" 2> /dev/null || true
+done
+same battle "$work/b1.w" "$work/b1.n" "a battle (Battle Only, 800 steps), seed 1: native = sandbox"
+same battle "$work/b2.w" "$work/b2.n" "a battle, seed 2: native = sandbox"
+if [ -n "$(value "$work/b1.n" videoHash)" ] && [ "$(value "$work/b1.n" videoHash)" != "$(value "$work/b2.n" videoHash)" ]; then
+	pass "battle: another seed fights another battle (the pictures differ)"
+else
+	fail "battle: both seeds fought the same battle"
 fi
 echo '{}' > "$rt/settings"
 

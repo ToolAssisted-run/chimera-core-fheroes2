@@ -16,6 +16,11 @@ INC_DIR := $(ROOT)/build/include
 # every subsystem, with the software renderer. On top:
 #   SDL_CPUINFO_DISABLED  SDL asks the CPU nothing, so every blitter is the C
 #                         one on every host
+#   NEED_SCALAR_CONVERTER_FALLBACKS
+#                         SDL's audio converters: on x86-64 it builds only the
+#                         SSE2 ones and chooses them by asking the CPU, which
+#                         it may not now; this builds the C ones (the sound
+#                         effects' conversion to the device's format)
 #   DYNAPI_NEEDS_DLOPEN   (without HAVE_DLOPEN) no dynamic API, which would let
 #                         an environment variable load another SDL
 #   HAVE_MALLOC, HAVE_STDIO_H
@@ -28,7 +33,7 @@ SDL_DIRS := src src/atomic src/audio src/audio/dummy src/cpuinfo src/events src/
 	src/video/dummy
 SDL_WARN := -w -Wno-error=incompatible-pointer-types
 SDL_SRCS := $(sort $(foreach d,$(SDL_DIRS),$(wildcard $(SDL)/$(d)/*.c)))
-SDL_DEFS := -DSDL_CPUINFO_DISABLED=1 -DDYNAPI_NEEDS_DLOPEN=1 -DHAVE_MALLOC=1 -DHAVE_STDLIB_H=1 -DHAVE_STDIO_H=1 -DHAVE_STRING_H=1
+SDL_DEFS := -DSDL_CPUINFO_DISABLED=1 -DNEED_SCALAR_CONVERTER_FALLBACKS=1 -DDYNAPI_NEEDS_DLOPEN=1 -DHAVE_MALLOC=1 -DHAVE_STDLIB_H=1 -DHAVE_STDIO_H=1 -DHAVE_STRING_H=1
 
 # the transcendental functions, which detmath.c answers in both builds (the
 # game's and the libraries'): not builtins, so the compiler neither folds them

@@ -32,6 +32,13 @@ $(B)/sdl/%.o: $(SDL)/%.c $(INC_DIR)/SDL2/.stamp $(B)/flags
 	@mkdir -p $(dir $@)
 	gcc $(SDL_CFLAGS) -c -o $@ $<
 
+# SDL's audio converters on x86-64 are the SSE2 ones, which it chooses by asking
+# the CPU (disabled here); without SSE2 declared for this one file it builds and
+# chooses the C ones (sources.mk)
+$(B)/sdl/src/audio/SDL_audiotypecvt.o: $(SDL)/src/audio/SDL_audiotypecvt.c $(INC_DIR)/SDL2/.stamp $(B)/flags
+	@mkdir -p $(dir $@)
+	gcc $(SDL_CFLAGS) -U__SSE2__ -c -o $@ $<
+
 $(B)/zlib/%.o: $(ZLIB)/%.c $(B)/flags
 	@mkdir -p $(dir $@)
 	gcc $(ZLIB_CFLAGS) -c -o $@ $<

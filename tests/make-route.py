@@ -11,6 +11,7 @@ power-on (640x480). Pixels are the game's picture's; the pointer's axes are
   menu        New Game, Standard Game, the scenario's OK: the map's first day
   turn        the menu, then the hero walks to a place and the day ends
   save        turn, then Quick Save (F2)
+  battle      Battle Only: a battle of two armies (the game's random numbers decide it)
   week        the menu, then eight days end: a new week (its random events) begins
 """
 import sys
@@ -74,6 +75,18 @@ def turn(r):
     r.wait(900)         # the computer players' turns, and the new day
 
 
+def battle(r):
+    r.wait(100)
+    r.click(525, 235)   # New Game
+    r.wait(30)
+    r.click(340, 341)   # OKAY (the demo's warning)
+    r.wait(30)
+    r.click(525, 272)   # Battle Only
+    r.wait(60)
+    r.click(226, 457)   # START: a battle of two armies, played at once
+    r.wait(500)
+
+
 def week(r):
     menu(r)
     for _ in range(8):
@@ -91,7 +104,7 @@ def save(r):
 def main():
     name = sys.argv[1] if len(sys.argv) > 1 else "menu"
     r = Route()
-    {"menu": menu, "turn": turn, "save": save, "week": week}[name](r)
+    {"menu": menu, "turn": turn, "save": save, "week": week, "battle": battle}[name](r)
     sys.stdout.write(r.text())
 
 
