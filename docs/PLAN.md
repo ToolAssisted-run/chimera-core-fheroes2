@@ -6,8 +6,8 @@ What was decided, why, and what was measured. Newest last.
 
 Chimera issue 601 asked for engines for Heroes of Might and Magic II and III.
 The owner decided to make a game core of fheroes2 (Heroes II) and to park VCMI
-(Heroes III). Nothing is pushed: the repository is local until the owner is
-asked.
+(Heroes III). The repository stayed on this computer until the owner decided
+to publish it (2026-11-19, the last entry).
 
 ## Feasibility (answers to docs/new-core.md, section 1)
 
@@ -202,3 +202,22 @@ pinned SHA-256 so the whole gate plays it on the runner (`.github/workflows/
 chimera.yml`; nothing committed), and the 25 other languages (written, not read by
 native speakers). The repository's own files stay MIT with the GPL note, the pin
 stays the tested commit, and HEROES2.AGG has no pinned hash.
+
+## Published (user-decided, 2026-11-19)
+
+The owner asked for the core to be published once Chimera's core tools had
+moved into the cores. Before the first push it was built and tested again
+against Chimera's main of that day (53341840, miniBox 3a483f3), with every step
+of this repository's CI run as GitHub runs it, in an Ubuntu 24.04 container on
+jaffanator01 (load about 240): the demo fetched and checked, the test script 30
+passed, 0 failed, 0 skipped; the frontend test 4 of 4; Chimera's package checks
+26 passed, 0 failed.
+Export Save Data, opened as Chimera's window opens it on the frontend test's
+project played to step 2300, listed the route's two saved games
+(AUTOSAVE.sav 59,577 bytes, QUICKSAVE.sav 60,041) and wrote them as one zip.
+
+The workflow uploaded the package as `fheroes2-<commit>-x86_64` and named its
+one CPU to the publish step. Given a CPU, that step looks for a folder per CPU,
+and a download that matches one artifact makes none: the Sonic 3 A.I.R. core's
+first nightly failed that way. It now uploads `fheroes2-<commit>` and names no
+CPU, as the other x86_64-only cores do.

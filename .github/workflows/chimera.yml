@@ -134,7 +134,10 @@ jobs:
       - name: Publish the core package
         uses: actions/upload-artifact@v7
         with:
-          name: fheroes2-${{ github.sha }}-x86_64
+          # one CPU, so one artifact named without it, as an x86_64-only core's is:
+          # given `arches`, Chimera's publish step looks for a folder per CPU,
+          # and a download that matches one artifact makes none
+          name: fheroes2-${{ github.sha }}
           path: chimera-checkout/build/Cores/fheroes2.chimeraCore
           if-no-files-found: error
 
@@ -162,4 +165,3 @@ jobs:
       core-id: fheroes2
       artifact: fheroes2-${{ github.sha }}
       package: fheroes2.chimeraCore
-      arches: x86_64
