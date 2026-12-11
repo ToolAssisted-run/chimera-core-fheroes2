@@ -221,3 +221,41 @@ one CPU to the publish step. Given a CPU, that step looks for a folder per CPU,
 and a download that matches one artifact makes none: the Sonic 3 A.I.R. core's
 first nightly failed that way. It now uploads `fheroes2-<commit>` and names no
 CPU, as the other x86_64-only cores do.
+
+## 2026-12-11: the picture handed out is in no state (Chimera's turbo states check)
+
+Chimera's Turbo seek runs steps without drawing them
+(`SetRenderingEnabled(0)`) and stores states on the way. A state stored on
+such a step must be the same bytes as one stored after the same steps drawn,
+and was not: TAStudio's state history check reported them as bad. Chimera's
+check named three things:
+
+- the picture handed out (`g.picture`) and the switch (`g.render`, with
+  `g.unread`, a present not yet read back), in the driver's `g`;
+- SDL's renderer: `SDL_RenderPresent` is the core's (`seams.c`) and never
+  reached SDL's, so what the game drew stayed in SDL's queue of drawing
+  commands until `SDL_RenderReadPixels`, which runs only on a step read, drew
+  it;
+- the heap: `SDL_RenderReadPixels` takes and gives back memory, so after a
+  stretch of steps not read, the game's later allocations were at other
+  addresses (the allocator's own state, and pointers in the game's AI and
+  world objects).
+
+Now the queue is drawn into the window at every present and at the end of
+every step, read or not (`SDL_RenderFlush`); the picture is copied from the
+window's surface directly, at the end of a step that is read, and is
+`g_picture`, in no state (`ECL_INVISIBLE`); the switch and `g.unread` are
+gone. Every step read copies the whole window again and nothing reads the
+copy back, so it is only output. Drawing the queue on every step costs
+little: it was drawn anyway at the next step read, or when the game next
+changed a texture it used.
+
+The owner decided that every core's test script runs Chimera's check for
+this (user-decided, 2026-12-10): `run-frontend.sh`'s `engine:turbo-states`
+plays the route's project on the demo's data and compares the states at
+steps 500, 1000 and 1500 stored drawn and not drawn
+(`chimera-run --check-turbo-states`, 4 to 7 seconds for its 4 runs). Before
+the change it named `g` and about 120 places in the heap; with the picture
+only moved out and the read still `SDL_RenderReadPixels`, it still named the
+allocator and the AI's objects; with `g_picture` put back into the state,
+broken on purpose, it failed and named `g_picture`.

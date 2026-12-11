@@ -70,9 +70,7 @@ struct Driver
 	uint64_t frames;      /* steps ended */
 	int pictured;         /* a picture was presented since power-on */
 	SDL_Renderer *renderer;  /* the one that last presented */
-	int unread;           /* it presented while the picture was not being read back */
 	int input_read;
-	int render;
 
 	uint8_t buttons[H2_BTN_COUNT];
 	uint8_t prev[H2_BTN_COUNT];
@@ -80,7 +78,6 @@ struct Driver
 	int mouse_x, mouse_y;       /* where the game last was told the pointer is */
 	uint32_t mouse_mask;        /* the mouse buttons the game was told are held */
 
-	uint32_t picture[H2_MAX_W * H2_MAX_H];
 	int width, height;
 
 	void (*audio_cb)(void *, Uint8 *, int);
@@ -90,6 +87,12 @@ struct Driver
 };
 
 Driver g;
+
+/* The picture handed out is in no savestate: a Turbo seek runs steps without
+ * reading it back, and a state stored on the way must be the same bytes as one
+ * stored after the same steps read. Every step read copies the whole window
+ * again and nothing reads it back, so it is only output. */
+ECL_INVISIBLE uint32_t g_picture[H2_MAX_W * H2_MAX_H];
 
 uint64_t frame_end(uint64_t k) { return (k + 1) * 1000000000ull / H2_FPS; }
 
@@ -257,36 +260,50 @@ void h2drv_event_polled(void) { g.input_read = 1; }
 int h2drv_modifiers(void) { return modifiers(); }
 int h2drv_on_game_stack(void) { return g.on_game; }
 
-/* The game presents its window: read it back, the size kept whether read or not. A
- * present while the picture is not wanted (turbo) is remembered, and read at the end of
- * the first step that wants it: a step's end never falls between a clear and a present
- * (the game's own render draws and presents without reading the clock), so the window
- * then holds a whole picture. */
+/* The game presents its window: what it drew goes into the window now, whether the
+ * picture is read back or not, so that SDL's renderer, its queue of drawing commands
+ * and the memory they use are the same in Turbo as in play; the size is kept. The
+ * picture is read at the end of a step that wants it (read_picture): a step's end
+ * never falls between a clear and a present (the game's own render draws and presents
+ * without reading the clock), so the window then holds a whole picture. */
 void h2drv_present(void *renderer)
 {
 	SDL_Renderer *r = (SDL_Renderer *)renderer;
 	int w = 0, h = 0;
+	if (r) SDL_RenderFlush(r);
 	if (!r || SDL_GetRendererOutputSize(r, &w, &h) != 0 || w <= 0 || h <= 0 || w > H2_MAX_W || h > H2_MAX_H) return;
 	g.width = w;
 	g.height = h;
 	g.pictured = 1;
 	g.renderer = r;
-	if (g.render)
+}
+
+/* the window the game last presented, into the picture handed out. Read from the
+ * window's surface directly: SDL_RenderReadPixels takes and gives back memory, which a
+ * step not read would not, and the states would differ. */
+static void read_picture(void)
+{
+	SDL_Window *win = g.renderer ? SDL_RenderGetWindow(g.renderer) : NULL;
+	SDL_Surface *s = win ? SDL_GetWindowSurface(win) : NULL;
+	if (!s || !s->pixels || s->format->BytesPerPixel != 4) return;
+	const int w = s->w < g.width ? s->w : g.width, h = s->h < g.height ? s->h : g.height;
+	const SDL_PixelFormat *f = s->format;
+	for (int y = 0; y < h; y++)
 	{
-		SDL_RenderReadPixels(r, NULL, SDL_PIXELFORMAT_ARGB8888, g.picture, w * 4);
-		g.unread = 0;
+		const uint8_t *row = (const uint8_t *)s->pixels + (size_t)y * s->pitch;
+		uint32_t *out = g_picture + (size_t)y * g.width;
+		for (int x = 0; x < w; x++)
+		{
+			uint32_t px;
+			memcpy(&px, row + (size_t)x * 4, 4);
+			out[x] = 0xFF000000u | ((px & f->Rmask) >> f->Rshift) << 16 | ((px & f->Gmask) >> f->Gshift) << 8 | (px & f->Bmask) >> f->Bshift;
+		}
 	}
-	else
-		g.unread = 1;
 }
 
 void h2drv_renderer_gone(void *renderer)
 {
-	if (g.renderer == (SDL_Renderer *)renderer)
-	{
-		g.renderer = NULL;
-		g.unread = 0;
-	}
+	if (g.renderer == (SDL_Renderer *)renderer) g.renderer = NULL;
 }
 
 void h2drv_game_exit(int code)
@@ -329,7 +346,7 @@ int h2drv_init(char *err, int errsize)
 	h2_settings_read(&g.settings);
 	g.width = g.settings.width;
 	g.height = g.settings.height;
-	for (int i = 0; i < H2_MAX_W * H2_MAX_H; i++) g.picture[i] = 0xFF000000u;
+	for (int i = 0; i < H2_MAX_W * H2_MAX_H; i++) g_picture[i] = 0xFF000000u;
 	for (int i = 0; i < H2_AXIS_COUNT; i++) g.axes[i] = 32768;
 	g.mouse_x = g.mouse_y = -1;
 	chimera_random_reseed();
@@ -338,7 +355,6 @@ int h2drv_init(char *err, int errsize)
 
 	/* The game starts on its own stack and runs until it has drawn its first
 	 * picture: its loading and its start-up are steps before the movie's first. */
-	g.render = 1;
 	g.game_sp = chimera_co_create(8u << 20);
 	if (!g.game_sp)
 	{
@@ -358,6 +374,7 @@ int h2drv_init(char *err, int errsize)
 			snprintf(err, (size_t)errsize, "error.the_game_did_not_draw_its_first_picture" TEXT_ARG "%d", (int)START_FRAMES);
 		return 0;
 	}
+	read_picture();
 	return 1;
 }
 
@@ -373,17 +390,14 @@ void h2drv_set_axis(int index, int value)
 
 void h2drv_frame(int render)
 {
-	g.render = render;
 	g.input_read = 0;
 	gamestate_to_game();
 	send_input();
 	g.on_game = 1;
 	chimera_co_switch(&g.host_sp, g.game_sp);
-	if (g.render && g.unread && g.renderer)
-	{
-		SDL_RenderReadPixels(g.renderer, NULL, SDL_PIXELFORMAT_ARGB8888, g.picture, g.width * 4);
-		g.unread = 0;
-	}
+	/* whatever the step drew goes into the window, read or not (h2drv_present) */
+	if (g.renderer) SDL_RenderFlush(g.renderer);
+	if (render) read_picture();
 	gamestate_from_game();
 }
 
@@ -391,7 +405,7 @@ const uint32_t *h2drv_video(int *w, int *h)
 {
 	*w = g.width;
 	*h = g.height;
-	return g.picture;
+	return g_picture;
 }
 
 const int16_t *h2drv_audio(int *samples)
