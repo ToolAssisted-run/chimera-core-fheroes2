@@ -97,8 +97,7 @@ $(B)/core.wbx: $(CORE_OBJS) $(FH_OBJS) $(SMK_OBJS) $(ZLIB_OBJS) $(SDL_OBJS)
 		-Wl,-u,pthread_once -Wl,-u,pthread_cond_wait -Wl,-u,pthread_cond_broadcast -Wl,-u,pthread_key_create \
 		-o $@.tmp $^ $(MBUILD)/source/guest/cxxglue.c.o $(MBUILD)/source/guest/emulibc.c.o $(WRAP_FLAGS) \
 		-L$(SR)/lib -lstdc++ -lm -lgcc -lgcc_eh -lc
-	# an aarch64 guest reads its thread pointer from the machine's slot
-	if [ $(ARCH) = aarch64 ]; then python3 $(MB)/source/guest/wbx-tp-rewrite.py $@.tmp; fi
+	python3 $(MB)/source/guest/wbx-tp-rewrite.py $@.tmp
 	sh $(MB)/source/guest/check-wbx.sh $@.tmp
 	mv $@.tmp $@
 
